@@ -13,11 +13,12 @@ const RUTAS_CONSULTA = [
   "/qr",
   "/etiquetas",
   "/etiquetas-paletas",
+  "/etiquetas-nucleos",
   "/historial",
   "/lote",
 ];
 const RUTAS_RECEPCION = ["/entradas"];
-const RUTAS_PESAJE = ["/salidas"];
+const RUTAS_PESAJE = ["/salidas", "/nucleos"];
 
 export function nombreRango(rango: Rango) {
   if (rango === "administrador") return "Administrador";

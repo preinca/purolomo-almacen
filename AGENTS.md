@@ -20,6 +20,7 @@ Los flujos de Purolomo Almacén están en `docs/`. Cada archivo describe el prop
 - [Recepción de TAG en cava](docs/recepcion-tag.md): alta del lote que después se pesa. El formulario no está montado en `/entradas`.
 - [Carga de receta](docs/recetas.md): Excel de Alibal 1 kg por línea, descarga y borrado.
 - [Dosificación](docs/dosificacion.md): la pestaña de salidas. QR de la paleta, núcleo, peso unitario por cantidad y descuento del stock.
+- [Generación de núcleos](docs/nucleos.md): línea 1, solo paletas dosificadas de producción, etiqueta y reimpresión.
 - [Historial de Dosificaciones](docs/historial-de-salidas.md): dosificaciones y, aparte, despachos y consumos de TAG, en `/historial/salidas`.
 - [Solicitud MPNC](docs/calculadora-semanal.md): materia prima y empaque de la semana, en un solo guardado.
 - [Salida para consumo](docs/salida-consumo.md): pesaje, mini lotes y cierre de la fórmula. Ya no está enlazada en el menú.
@@ -30,4 +31,4 @@ Los flujos de Purolomo Almacén están en `docs/`. Cada archivo describe el prop
 - [Impresión de etiquetas](docs/impresion.md): diálogo del navegador, cola ZPL y `GET`/`POST /api/impresion`.
 - [Persistencia en Postgres](docs/persistencia.md): base local o Supabase, migración, tablas y RLS sin políticas.
 
-Rangos (`src/lib/acceso.ts` y el menú de `src/components/shell.tsx`): administrador entra a todo; recepcionista suma `/entradas`; pesador suma `/salidas` (Dosificación); consulta, recepcionista y pesador comparten las rutas de lectura, incluidos los dos historiales. La calculadora no la ve el pesador.
+Rangos (`src/lib/acceso.ts` y el menú de `src/components/shell.tsx`): administrador entra a todo; recepcionista suma `/entradas`; pesador suma `/salidas` (Dosificación) y `/nucleos` (Generación de Nucleos); consulta, recepcionista y pesador comparten las rutas de lectura, incluidos los dos historiales y las etiquetas de paletas y de núcleos. La calculadora no la ve el pesador.

@@ -11,6 +11,11 @@ import {
 } from "@/lib/camara-qr";
 import { partirToken } from "@/lib/token-paleta";
 
+function tokenDeEntrada(texto: string) {
+  const partes = partirToken(texto);
+  return partes.ok ? partes.value.token : null;
+}
+
 type DetectorQr = {
   detect: (source: CanvasImageSource) => Promise<{ rawValue?: string }[]>;
 };
@@ -23,7 +28,15 @@ type Capacidades = MediaTrackCapabilities & {
 
 const INTERVALO_MS = 80;
 
-export function EscanerToken({ onToken }: { onToken: (token: string) => void }) {
+export function EscanerToken({
+  onToken,
+  aceptar = tokenDeEntrada,
+  mensajeInvalido = "Esa imagen no tiene el QR de una paleta.",
+}: {
+  onToken: (token: string) => void;
+  aceptar?: (texto: string) => string | null;
+  mensajeInvalido?: string;
+}) {
   const [error, setError] = useState<string | null>(null);
   const [leyendo, setLeyendo] = useState(false);
   const [camara, setCamara] = useState(false);
@@ -36,9 +49,11 @@ export function EscanerToken({ onToken }: { onToken: (token: string) => void }) 
   const streamRef = useRef<MediaStream | null>(null);
   const detectorRef = useRef<DetectorQr | null>(null);
   const onTokenRef = useRef(onToken);
+  const aceptarRef = useRef(aceptar);
   useEffect(() => {
     onTokenRef.current = onToken;
-  }, [onToken]);
+    aceptarRef.current = aceptar;
+  }, [onToken, aceptar]);
 
   function detenerCamara() {
     streamRef.current?.getTracks().forEach((pista) => pista.stop());
@@ -71,9 +86,9 @@ export function EscanerToken({ onToken }: { onToken: (token: string) => void }) 
       try {
         if (video.readyState >= 2 && video.videoWidth > 0) {
           const texto = await leerCuadro(video, canvas, ctx, detectorRef.current);
-          const partes = texto ? partirToken(texto) : null;
-          if (partes?.ok) {
-            onTokenRef.current(partes.value.token);
+          const valor = texto ? aceptarRef.current(texto) : null;
+          if (valor) {
+            onTokenRef.current(valor);
             detenerCamara();
             return;
           }
@@ -169,12 +184,12 @@ export function EscanerToken({ onToken }: { onToken: (token: string) => void }) 
     try {
       const imagen = await cargarImagen(url);
       const texto = decodificarImagen(imagen);
-      const partes = texto ? partirToken(texto) : null;
-      if (!partes?.ok) {
-        setError(partes?.error ?? "Esa imagen no tiene el QR de una paleta.");
+      const valor = texto ? aceptar(texto) : null;
+      if (!valor) {
+        setError(mensajeInvalido);
         return;
       }
-      onToken(partes.value.token);
+      onToken(valor);
     } catch {
       setError("No se pudo abrir esa imagen.");
     } finally {
